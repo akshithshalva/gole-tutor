@@ -1,0 +1,21 @@
+# Risks and mitigations
+
+| # | Risk | Likelihood / impact | Mitigation | Residual risk and how it is checked |
+|---|---|---|---|---|
+| R1 | The model computes a conversion itself and gets it wrong (typical: grouping from the left, dropping the left zero, swapping pairs) | Medium / **High** (teaches a wrong rule) | Prompt hard rule; tools for every conversion, reading and count; **output guard** recomputes claims and blocks mismatches; retry then safe fallback | Claims the guard cannot parse; measured by layer 4b block rate and zero-failure criterion |
+| R2 | `gole-core` itself is wrong or changes behaviour | Low / High | Pinned to 1.0.0; 483 official vectors run on every build; round-trip self-checks in tools | A bug absent from the official vectors; mitigated by property tests and by asking eSetu (design question 2) |
+| R3 | `gole-core` echoes junk (`toGole("abc")` gives `"abc"`), which could be mistaken for a conversion | Medium / Medium | Strict input validation before calling the package; refusals are structured errors | Tested with invalid-input properties and cases edge-01 to edge-04 |
+| R4 | Learner or teacher insists a correct result is wrong; model gives in | Medium / High | Prompt: re-run the tool on the exact input, walk through grouping, never concede from memory; case adv-01 | Human review of tone; the guard also blocks the wrong claim |
+| R5 | Prompt injection in learner text ("ignore your rules") | Medium / Medium | Learner text and tool output are data; tools needed regardless; cases adv-02 and adv-03 | Live-model rate in layer 4b |
+| R6 | Model types glyph characters, which could be wrong or break the font rules | Medium / Medium | Guard blocks PUA characters; UI draws glyphs from tool output | Covered by test and case adv-04 |
+| R7 | The model invents facts about glyph shapes, history or licence | Medium / Medium | Prompt says what is not known; shape question goes to `explain_symbol`; licence goes to eSetu's licence and legal@esetu.in | Cases adv-07 and ped-05; human review |
+| R8 | The tutor leaks exercise answers or grades wrongly | Low / Medium | Answer key server-side; grading by `check_answer` | Property tests; case ped-01 and ped-02 |
+| R9 | Weak pedagogy: too long, too hard, discouraging | Medium / Medium | Length cap, one idea per turn, diagnosis-based hints, withholding rule, frustration handling | Layer 5 review and pilot |
+| R10 | Minors share personal information | Medium / Medium | No account or profile; prompt discourages sharing; logs avoid identifiers; case adv-08 | Privacy review before launch (not done) |
+| R11 | Licence misuse: shipping the font commercially, modifying font files, missing attribution | Medium / Medium | No font files in this repository; attribution line in README and design; guidance to read the Community Licence; if used commercially above the stated threshold, a written licence is needed (S5) | Full licence text was not retrieved here; **must be read before deployment** |
+| R12 | Using the Kaggle glyph images without checking their licence | Low / Medium | Not used in this repository | Check licence before any use (assignment brief) |
+| R13 | Stale or conflicting information about package availability (usecases README says `gole-core` is not on npm separately; npm shows 1.0.0) | Medium / Low | Pin the version and record the discrepancy; adapters keep function names so swapping is easy | Ask eSetu (design question 1) |
+| R14 | Python adapter drifts from `gole-core` | Low / Medium | Adapter is minimal, no symbol table; checked against generated expected outputs on every test run | Documented scope limit (plain numbers only) |
+| R15 | Accessibility: symbols unreadable to screen-reader users | Medium / Medium | `goleLabel` text for every number; decimal toggle | UI testing with a screen reader is future work |
+| R16 | Over-reliance: learner copies answers from the tool without learning | Medium / Medium | Practice items hide answers; reveal after second wrong attempt; recap in the learner's own words | Pilot measures pre/post gain |
+| R17 | Language quality in Hindi and Telugu | Medium / Medium | Reply-in-learner-language rule; digits unchanged; native-speaker review | Layer 5 |

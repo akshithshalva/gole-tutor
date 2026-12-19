@@ -1,0 +1,32 @@
+[
+  {
+    "name": "to_gole",
+    "description": "Convert a plain non-negative decimal number (digits, optional one decimal point, max 60 digits) to Gole using the official gole-core package. Returns padded text, the digit pairs, the Gole digit count and a screen-reader label. Always call this before stating any decimal-to-Gole conversion or Gole digit count.",
+    "input_schema": { "type": "object", "properties": { "value": { "type": "string", "description": "Decimal number as text, e.g. \"123456\" or \"12.5\"" } }, "required": ["value"] }
+  },
+  {
+    "name": "from_gole",
+    "description": "Read Gole digits written as two-digit pairs (e.g. \"12|34|56\" or \"12 34 56\") back to a decimal number. Each group must be exactly two digits. Always call this before stating any Gole-to-decimal reading.",
+    "input_schema": { "type": "object", "properties": { "pairs": { "type": "string" } }, "required": ["pairs"] }
+  },
+  {
+    "name": "gole_label",
+    "description": "Plain decimal text that a screen reader should speak for a number shown in Gole.",
+    "input_schema": { "type": "object", "properties": { "value": { "type": "string" } }, "required": ["value"] }
+  },
+  {
+    "name": "explain_symbol",
+    "description": "Split one Gole digit (two decimal digits, 00-99) into its main-shape index (tens digit) and modifier index (units digit), per eSetu's published explanation.",
+    "input_schema": { "type": "object", "properties": { "pair": { "type": "string", "description": "Two digits, e.g. \"35\"" } }, "required": ["pair"] }
+  },
+  {
+    "name": "new_exercise",
+    "description": "Create a practice item. The answer key is kept server-side and is NOT returned. level 1-4; direction to_gole (student writes pairs) or from_gole (student writes the decimal).",
+    "input_schema": { "type": "object", "properties": { "level": { "type": "integer", "minimum": 1, "maximum": 4 }, "direction": { "type": "string", "enum": ["to_gole", "from_gole"] } }, "required": ["level", "direction"] }
+  },
+  {
+    "name": "check_answer",
+    "description": "Grade the student's answer to an exercise and return a diagnosis code (for example missing_left_zero_pad, grouped_from_left_no_left_pad, pairs_in_wrong_order, one_digit_wrong). Never grade an answer yourself.",
+    "input_schema": { "type": "object", "properties": { "exercise_id": { "type": "string" }, "student_answer": { "type": "string" } }, "required": ["exercise_id", "student_answer"] }
+  }
+]

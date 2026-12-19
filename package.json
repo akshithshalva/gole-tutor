@@ -1,0 +1,22 @@
+{
+  "name": "gole-ml-genai-genai-tutor-that-teaches",
+  "version": "1.0.0",
+  "description": "Design and deterministic tool layer for an AI tutor that teaches the Gole Number System (base 100). All conversion is done by @gole-number-system/gole-core, never by the language model.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "gen-vectors": "node scripts/gen_expected.mjs",
+    "test:conformance": "node eval/run_conformance.mjs",
+    "test:properties": "node eval/run_properties.mjs",
+    "test:guard": "node eval/run_guard_tests.mjs",
+    "test:harness": "node eval/run_llm_eval.mjs --mock",
+    "test:python": "python3 tests/test_gole_py.py",
+    "test": "npm run fetch-vectors && npm run gen-vectors && npm run test:conformance && npm run test:properties && npm run test:guard && npm run test:harness && npm run test:python",
+    "eval:live": "node eval/run_llm_eval.mjs",
+    "fetch-vectors": "sh scripts/fetch_vectors.sh"
+  },
+  "dependencies": {
+    "@gole-number-system/gole-core": "1.0.0"
+  }
+}
