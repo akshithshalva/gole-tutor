@@ -1,0 +1,30 @@
+WHAT I BUILT
+Gole Guide, a tutor design plus a tested tool layer. The language model never computes a conversion: every decimal-to-Gole, Gole-to-decimal and digit-count result comes from the official npm package @gole-number-system/gole-core 1.0.0 (MIT, pinned). A guard re-checks each drafted reply and blocks wrong claims.
+
+DESIGN
+- Journey: hook, one rule (group in twos from the right, pad the left with 0), guided practice, reading direction, stretch, check-out.
+- System prompt (prompts/system_prompt.md): one hard rule (no conversion without a tool call, copy output exactly), what the tutor does not know, answer-withholding, pushback handling, injection-safe, replies in the learner's language.
+- Tools: to_gole, from_gole, gole_label, explain_symbol, new_exercise (answer key stays server-side), check_answer (diagnosis codes such as missing_left_zero_pad, grouped_from_left).
+- Input validation: gole-core echoes junk back (toGole("abc") gives "abc"), so the tool layer refuses anything but plain numbers.
+- Output guard: recomputes "N -> pairs", "pairs -> N" and digit-count claims; blocks mismatches and model-typed glyphs; one retry, then a safe fallback.
+- Python: no official package listed, so python/gole.py mirrors toGole, golePairs, goleCount, fromGole (padding and pairing only, no symbol table), verified against gole-core.
+
+EVALUATION (what was actually run)
+1. All 483 official eSetu test vectors vs gole-core: 483/483 pass.
+2. Python adapter vs gole-core outputs: 332 conversion + 139 fromGole cases, 0 differences.
+3. Property tests on the tool layer (2,000 random numbers, edge cases): 12,022 checks, 0 failures.
+4. Guard mutation tests: 500 correct replies all pass; every corrupted variant (digit changed, pairs swapped, pair dropped, extra 00, wrong count, left-grouping) is blocked.
+5. 32 scenario cases (pushback, injection, Hindi/Telugu, invalid input, answer-key secrecy...). Harness self-test: scripted good tutor 32/32; two deliberately bad tutors 2/32 each.
+NOT run: a live model (needs an API key) and human pedagogy review. No live-model result is claimed. Planned pass criteria: zero wrong conversions after the guard; with 0 failures in 320 runs the 95% upper bound is about 1% (rule of three).
+
+RISKS (docs/risks.md, 17 items)
+Main ones: model computes wrongly (tools + guard), package echoes junk (validation), learner pushback (re-run tool, never concede), prompt injection, invented facts about glyphs or licence, privacy of minors, licence misuse (no font files bundled; read the Community Licence), package-availability discrepancy.
+
+HONEST LIMITS AND ASSUMPTIONS
+- eSetu page text for the Community Licence and the Kaggle dataset licence could not be fetched, so they were not checked; no Kaggle images are used.
+- Main shape = tens digit, modifier = units digit comes from eSetu's usecases README (assumption A3).
+- Scope is plain non-negative numbers; reading decimals back is not taught (A1, A7).
+- eSetu's usecases README says gole-core is not yet separate on npm, but npm lists 1.0.0; I used npm and recorded it.
+
+Attribution: Gole Number System(TM) by eSetu Solutions Pvt. Ltd. - https://esetu.in
+Code licence: MIT (LICENSE). Repository link: <paste your public GitHub URL>
