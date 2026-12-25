@@ -1,4 +1,4 @@
-# gole-ml-genai-genai-tutor-that-teaches
+# Gole Tutor: Guarded AI Tutor Tools
 
 Design and tested tool layer for **Gole Guide**, an AI tutor that teaches students to read and write numbers in the Gole Number System (base 100). The language model never computes a conversion: every conversion goes through the official `@gole-number-system/gole-core` package, and a guard re-checks every reply before a learner sees it.
 
